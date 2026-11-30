@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101923">
+<title>EDGE AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101923;color:white;font-family:Arial;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#54d6a0;margin:10px 0}
+.card{background:#1d2b38;padding:18px;border-radius:15px;margin:16px 0}
+.big{font-size:42px;color:#54d6a0;font-weight:bold}
+small{color:#aab8c5}
+input{width:100%;padding:13px;margin:7px 0;background:#101923;color:white;border:1px solid #455563;border-radius:8px;font-size:16px}
+button{background:#54d6a0;color:#102019;border:0;padding:13px;border-radius:9px;font-weight:bold;margin:5px 0;width:100%;font-size:15px}
+.secondary{background:#344553;color:white}
+.leg{padding:10px;border-bottom:1px solid #455563}
+</style>
+</head>
+<body>
+<header>
+<h1>EDGE AI</h1>
+<small>PERSONAL SPORTS RESEARCH</small>
+</header>
+
+<div class="card">
+<small>YOUR DAILY MULTI</small>
+<div class="big" id="total">1.00</div>
+<small>Combined decimal odds</small>
+<h2 id="status">BUILD YOUR TEST MULTI</h2>
+<p>Live sports data is not connected yet. This is your first working dashboard.</p>
+</div>
+
+<div class="card">
+<h2>Multi builder</h2>
+<input id="name" placeholder="Selection name">
+<input id="odds" type="number" step="0.01" placeholder="Decimal odds e.g. 1.35">
+<button onclick="addLeg()">ADD SELECTION</button>
+<div id="legs"></div>
+<button class="secondary" onclick="clearLegs()">CLEAR MULTI</button>
+</div>
+
+<div class="card">
+<h2>17 doubles challenge</h2>
+<p>Starting bankroll: $10</p>
+<div class="big" id="bank">$10.00</div>
+<p id="step">Successful doubles: 0 / 17</p>
+<button onclick="win()">RECORD TEST WIN</button>
+<button class="secondary" onclick="reset()">RESET CHALLENGE</button>
+<small>Practice tracker only. No real bets are placed.</small>
+</div>
+
+<div class="card">
+<h2>Research status</h2>
+<p>Sportsbet connection: Not connected</p>
+<p>Live fixtures: Not connected</p>
+<p>Automatic research: Not connected</p>
+<p>Daily report: Not connected</p>
+<p>Target odds: Around 2.00</p>
+</div>
+
+<script>
+let legs=JSON.parse(localStorage.getItem("legs")||"[]");
+let step=Number(localStorage.getItem("step")||0);
+
+function draw(){
+ document.getElementById("legs").innerHTML=legs.map((l,i)=>
+ '<div class="leg">'+l.name+' — '+l.odds.toFixed(2)+'</div>'
+ ).join("");
+ let total=legs.reduce((a,l)=>a*l.odds,1);
+ document.getElementById("total").textContent=total.toFixed(2);
+ document.getElementById("status").textContent=
+ legs.length ? (total>=1.8&&total<=2.2?"TARGET ODDS REACHED":"ADDING SELECTIONS"):"BUILD YOUR TEST MULTI";
+ document.getElementById("bank").textContent="$"+(10*Math.pow(2,step)).toLocaleString("en-AU",{maximumFractionDigits:2});
+ document.getElementById("step").textContent="Successful doubles: "+step+" / 17";
+ localStorage.setItem("legs",JSON.stringify(legs));
+}
+function addLeg(){
+ let name=document.getElementById("name").value.trim();
+ let odds=Number(document.getElementById("odds").value);
+ if(!name||odds<=1){alert("Enter a selection and valid odds above 1.00");return}
+ legs.push({name,odds});
+ document.getElementById("name").value="";
+ document.getElementById("odds").value="";
+ draw();
+}
+function clearLegs(){legs=[];draw()}
+function win(){if(step<17){step++;localStorage.setItem("step",step);draw()}}
+function reset(){if(confirm("Reset challenge?")){step=0;localStorage.setItem("step",0);draw()}}
+draw();
+</script>
+</body>
+</html>
